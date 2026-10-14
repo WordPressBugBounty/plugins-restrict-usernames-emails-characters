@@ -272,13 +272,13 @@ class benrueeg_rue_plug_options extends benrueeg_rue_plug_nl {
 			
 		}
 	
-		$nonce = isset( $_REQUEST['_wpnonce'] ) ? esc_attr( $_REQUEST['_wpnonce'] ) : '';
+		$nonce = isset( $_POST['_wpnonce'] ) && is_string( $_POST['_wpnonce'] ) ? wp_unslash( $_POST['_wpnonce'] ) : '';
 		
-		if ( isset( $_POST['BENrueeg_RUE_reset_general_opt'] ) && wp_verify_nonce( $nonce, 'nonce_BENrueeg_RUE_reset_general_opt' ) ) {
+		if ( isset( $_POST['BENrueeg_RUE_reset_general_opt'] ) && $this->can_manage_plugin_settings() && wp_verify_nonce( $nonce, 'nonce_BENrueeg_RUE_reset_general_opt' ) ) {
 			$this->update_option( $this->opt, $this->all_options() );
 		}
 		
-		if ( isset( $_POST['BENrueeg_RUE_reset_err_mgs'] ) && wp_verify_nonce( $nonce, 'nonce_BENrueeg_RUE_reset_err_mgs' ) ) {
+		if ( isset( $_POST['BENrueeg_RUE_reset_err_mgs'] ) && $this->can_manage_plugin_settings() && wp_verify_nonce( $nonce, 'nonce_BENrueeg_RUE_reset_err_mgs' ) ) {
 			
 			if ( $this->mu() ) {
 				update_site_option( $this->opt_Tw, $this->update_tw_mubp() );
@@ -294,12 +294,12 @@ class benrueeg_rue_plug_options extends benrueeg_rue_plug_nl {
 			benrueeg_rue_up_all_user_nicename  // update the user_nicename for all members or per
 			benrueeg_rue_remove_up_all_user_nicename // delete option of process update user_nicename per
 		*/
-		if ( isset( $_POST['benrueeg_rue_up_all_user_nicename'] ) && !isset( $_POST['benrueeg_rue_remove_up_all_user_nicename'] ) && $this->options( 'enable' ) == 'on' && ! ( isset( $_POST['BENrueeg_RUE_settings'] ) && $_POST['BENrueeg_RUE_settings']['enable'] != 'on' ) ) {
+		if ( isset( $_POST['benrueeg_rue_up_all_user_nicename'] ) && !isset( $_POST['benrueeg_rue_remove_up_all_user_nicename'] ) && $this->can_manage_nicename_bulk_action( 'benrueeg_rue_update_all_user_nicename' ) && $this->options( 'enable' ) == 'on' && ! ( isset( $_POST['BENrueeg_RUE_settings'] ) && $_POST['BENrueeg_RUE_settings']['enable'] != 'on' ) ) {
 			
 			if ( ! $this->get_option( 'benrueeg_nicename_msg_only_store_all_ids' ) ) {
 				$opts['user_id'] = get_current_user_id();
 				$opts['time'] = time();
-				$this->add_option( 'benrueeg_nicename_msg_only_store_all_ids', $opts ); // الموقع تحت للجميع ما عدا الذي قام بالتحديث + لإظهار رسالة تحديث قاعدة البيانات فقط وليس رسالة حفظ الإعدادات
+				$this->add_option( 'benrueeg_nicename_msg_only_store_all_ids', $opts ); // الموقع تحت الصيانة للجميع ما عدا الذي قام بالتحديث + لإظهار رسالة تحديث قاعدة البيانات فقط وليس رسالة حفظ الإعدادات
 			}
 			if ( $this->can_create_users() && $this->benrueeg_users_table_exists() ) {
 				$this->updb_user_nicename_per();

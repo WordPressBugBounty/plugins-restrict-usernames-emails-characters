@@ -16,7 +16,8 @@ jQuery(document).ready(function($) {
             type: 'POST',
             data: {
                 action: 'dismissed_notice_old_user_login_invalid', // This action name maps to your PHP function
-                notice_type: 'ajax_benrueeg_old_user_login_invalid_type'
+                notice_type: 'ajax_benrueeg_old_user_login_invalid_type',
+                _ajax_nonce: benrueegrue_globjs.dismiss_notice_nonce
             }
         });
     });
@@ -27,7 +28,8 @@ jQuery(document).ready(function($) {
             type: 'POST',
             data: {
                 action: 'dismissed_notice_old_user_login_invalid',
-                notice_type: 'ajax_benrueeg_new_note_important_signups_1_9_type'
+                notice_type: 'ajax_benrueeg_new_note_important_signups_1_9_type',
+                _ajax_nonce: benrueegrue_globjs.dismiss_notice_nonce
             }
         });
     });

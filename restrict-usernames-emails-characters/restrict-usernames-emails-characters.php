@@ -4,7 +4,7 @@
 * Update URI: https://wordpress.org/plugins/restrict-usernames-emails-characters/
 * Plugin URI: https://benaceur-php.com/?p=2268
 * Description: Restrict the usernames in registration, email, characters and symbols or email from specific domain names or language ...
-* Version: 5.0.3
+* Version: 5.1
 * Author: benaceur
 * Text Domain: restrict-usernames-emails-characters
 * Domain Path: /lang
@@ -122,8 +122,6 @@ class benrueeg_rue_plug_glob {
 		add_action('wp_loaded', array($this, 'wp__loaded'));
 		add_action('admin_head', array($this, 'admin__head'));
 		
-		$load = $this->mu() ? 'toplevel' : 'settings';
-		add_action("load-{$load}_page_restrict_usernames_emails_characters", array($this, 'selected_language'));
 		
 		if ( $this->mu() ) {
 			add_action( 'network_admin_edit_ben742198_settings', array( $this, 'update_network_options' ) );
@@ -222,6 +220,10 @@ class benrueeg_rue_plug_glob {
 	*/
 	function updb_user_nicename_per() {
 		global $wpdb;
+		
+		if ( ! $this->can_manage_nicename_bulk_action( 'benrueeg_rue_update_all_user_nicename' ) ) {
+			return;
+		}
 		
 		$limit_nm_rows_update_db = $this->_option('limit_nm_rows_update_db') ? (int) trim($_POST['BENrueeg_RUE_settings']['limit_nm_rows_update_db']) : 0;
 		$only_not_latin_up_db_enabled = $this->_option('only_not_latin_up_db') && $_POST['BENrueeg_RUE_settings']['only_not_latin_up_db'] == 'enable' ? true : false;
@@ -505,12 +507,27 @@ class benrueeg_rue_plug_glob {
 		global $wpdb;
 		
 		$remove = false;
-		if ( isset( $_POST['benrueeg_rue_remove_up_all_user_nicename'] ) ) { // isset: delete option of process update user_nicename per
+		$remove_requested = isset( $_POST['benrueeg_rue_remove_up_all_user_nicename'] );
+		$update_requested = isset( $_POST['benrueeg_rue_up_all_user_nicename'] ) && ! $remove_requested;
+		
+		if ( ! $remove_requested && ! $update_requested ) {
+			return;
+		}
+		
+		if ( $remove_requested && ! $this->can_manage_nicename_bulk_action( 'benrueeg_rue_remove_up_all_user_nicename' ) ) {
+			return;
+		}
+		
+		if ( $update_requested && ! $this->can_manage_nicename_bulk_action( 'benrueeg_rue_update_all_user_nicename' ) ) {
+			return;
+		}
+		
+		if ( $remove_requested ) { // delete option of process update user_nicename per
 			add_user_meta( get_current_user_id(), 'benrueeg_rue_mgs_remove_file_update_db', '1' ); // msg if process update user_nicename per is deleted
 			$remove = true;
 		}
 		
-		if ( isset( $_POST['benrueeg_rue_up_all_user_nicename'] ) ) {
+		if ( $update_requested ) {
 			
 			$limit_nm_rows_update_db = $this->_option('limit_nm_rows_update_db') ? (int) trim($_POST['BENrueeg_RUE_settings']['limit_nm_rows_update_db']) : 0;
 			if ( ! $limit_nm_rows_update_db )
@@ -600,6 +617,12 @@ class benrueeg_rue_plug_glob {
 	
 	function opt_option_validate($posted_options) {
 		
+		// Clear the custom language list during the nonce-protected settings save, not on a GET request.
+		if ( isset( $posted_options['lang'] ) && 'select_lang' !== $posted_options['lang'] ) {
+			$posted_options['selectedLanguage'] = '';
+		}
+
+		
 		// if "Enter another language below" field is empty do not save $posted_options['lang'] and $posted_options['selectedLanguage'] and $posted_options['langWlatin'] and show error message
 		if ($posted_options['lang'] == 'select_lang' && trim($posted_options['selectedLanguage']) == '') {
 			$old_options = $this->get_option('BENrueeg_RUE_settings');
@@ -640,7 +663,7 @@ class benrueeg_rue_plug_glob {
 			}
 			
 		}
-		
+
 		//Create our array for storing the validated options 
 		$output = array();
 		
@@ -676,6 +699,7 @@ class benrueeg_rue_plug_glob {
 		wp_enqueue_script('benrueeg_rue-global-admin_js', plugin_dir_url( __FILE__ ) . '/admin/global-js.js', '', $this->BENrueeg_RUE_version());
 		wp_enqueue_script( 'benrueeg_rue-global-admin_js' );
 		$global_params = array(
+		'dismiss_notice_nonce' => wp_create_nonce( 'benrueeg_rue_dismiss_admin_notice' ),
 		);
 		wp_localize_script( 'benrueeg_rue-global-admin_js', 'benrueegrue_globjs', $global_params );
 		
@@ -751,15 +775,28 @@ class benrueeg_rue_plug_glob {
 	 * AJAX handler close dismissible notices for notice_old_user_login_invalid.
 	 */
 	function ajax_notice() {
-		
-		$notice_type = isset($_POST['notice_type']) ? sanitize_text_field($_POST['notice_type']) : '';
+		$nonce = isset( $_POST['_ajax_nonce'] ) && is_string( $_POST['_ajax_nonce'] ) ? wp_unslash( $_POST['_ajax_nonce'] ) : '';
+		if ( ! wp_verify_nonce( $nonce, 'benrueeg_rue_dismiss_admin_notice' ) ) {
+			wp_die( -1 );
+		}
+		$notice_type = isset( $_POST['notice_type'] ) && is_string( $_POST['notice_type'] ) ? sanitize_key( wp_unslash( $_POST['notice_type'] ) ) : '';
 
-		if ('ajax_benrueeg_old_user_login_invalid_type' === $notice_type && get_site_transient( 'benrueeg_old_user_login_invalid' )) {
-			delete_site_transient( 'benrueeg_old_user_login_invalid' );
+		if ( 'ajax_benrueeg_old_user_login_invalid_type' === $notice_type ) {
+			if ( ! $this->can_create_users() ) {
+				wp_die( -1 );
+			}
+			if ( get_site_transient( 'benrueeg_old_user_login_invalid' ) ) {
+				delete_site_transient( 'benrueeg_old_user_login_invalid' );
+			}
 		}
 		
-		if ( 'ajax_benrueeg_new_note_important_signups_1_9_type' === $notice_type && false !== get_site_transient( 'benrueeg_new_note_important_signups_1_9' ) ) {
-			delete_site_transient( 'benrueeg_new_note_important_signups_1_9' );
+		if ( 'ajax_benrueeg_new_note_important_signups_1_9_type' === $notice_type ) {
+			if ( ! $this->can_manage_plugin_settings() ) {
+				wp_die( -1 );
+			}
+			if ( false !== get_site_transient( 'benrueeg_new_note_important_signups_1_9' ) ) {
+				delete_site_transient( 'benrueeg_new_note_important_signups_1_9' );
+			}
 		}
 
 		// The end of AJAX handler
@@ -771,14 +808,14 @@ class benrueeg_rue_plug_glob {
 		if ( $this->can_create_users() && apply_filters( 'benrueeg_old_user_login_invalid_up_msg', true ) ) {
 			$t_info = get_site_transient( 'benrueeg_old_user_login_invalid' );
 			if ( $t_info && $this->options( 'varchar' ) != 'enabled' ) {
-				$mli = sprintf( __( 'Your database contains a user(s): (%1$s) with invalid letters or characters. It is recommended that you enable the &#34;Solved the problem of not being able to register with certain languages&#34; option if you previously allowed these characters and then disallowed them, and you still have users with these characters in the database. Otherwise, if you never allowed these characters, simply delete these names without enabling this option.', 'restrict-usernames-emails-characters' ), implode( ', ', $t_info['user_login'] ) );
-				printf( '<div id="benrueeg-notice-dismissible-notes-ajax-close" class="notice notice-error is-dismissible notice-benrueeg_old_user_login_invalid"><p>%1$s</p><p>%2$s: %3$s</p><p>%4$s</p></div>', $mli, __( "This message was generated (error appeared) on", 'restrict-usernames-emails-characters' ), $t_info['date'], BENRUEEG_NT );
+				$mli = sprintf( __( 'Your database contains a user(s): (%1$s) with invalid letters or characters. It is recommended that you enable the &#34;Solved the problem of not being able to register with certain languages&#34; option if you previously allowed these characters and then disallowed them, and you still have users with these characters in the database. Otherwise, if you never allowed these characters, simply delete these names without enabling this option.', 'restrict-usernames-emails-characters' ), implode( ', ', array_map( 'esc_html', $t_info['user_login'] ) ) );
+				printf( '<div id="benrueeg-notice-dismissible-notes-ajax-close" class="notice notice-error is-dismissible notice-benrueeg_old_user_login_invalid"><p>%1$s</p><p>%2$s: %3$s</p><p>%4$s</p></div>', $mli, __( "This message was generated (error appeared) on", 'restrict-usernames-emails-characters' ), esc_html( $t_info['date'] ), esc_html( BENRUEEG_NT ) );
 			}
 		}
 		
 		if ( get_site_transient( 'benrueeg_new_note_important_signups_1_9' ) !== false && current_user_can( apply_filters( 'benrueeg_rue_manage_settings_cap', $this->mu() ? 'manage_network_options' : 'manage_options' ) ) ) {
 				$msg1 = __( 'In this version of the plugin, the error messages in the "Error Messages" section have been reset to their default values for programming reasons. You can now modify them as you wish.', 'restrict-usernames-emails-characters' );
-				printf( '<div id="benrueeg-notice-dismissible-notes-ajax-close" class="notice notice-info is-dismissible notice-new_note_important_signups_1_9"><p>- %1$s</p><p>- %2$s</p><p>%3$s</p></div>', $msg1, __( "New notes to consult, in the &#34;Important!&#34; section.", 'restrict-usernames-emails-characters' ), BENRUEEG_NT );
+				printf( '<div id="benrueeg-notice-dismissible-notes-ajax-close" class="notice notice-info is-dismissible notice-new_note_important_signups_1_9"><p>- %1$s</p><p>- %2$s</p><p>%3$s</p></div>', esc_html( $msg1 ), __( "New notes to consult, in the &#34;Important!&#34; section.", 'restrict-usernames-emails-characters' ), esc_html( BENRUEEG_NT ) );
 		}
 		
 		$store_limit = $this->get_option('benrueeg_nicename_store_all_users_id'); // option (store users id updated)
@@ -891,10 +928,10 @@ class benrueeg_rue_plug_glob {
 		if ( $this->get_option( 'benrueeg_rue_1_7____notice' ) ) {
 			$class = 'notice notice-warning';
 			$glob = $this->mu() ? network_admin_url( 'admin.php' ) : admin_url( BENRUEEG_O_G );
-			$url = $glob . "?page=restrict_usernames_emails_characters&benrueegrue1-7-dismissed";
+			$url = wp_nonce_url( $glob . "?page=restrict_usernames_emails_characters&benrueegrue1-7-dismissed=1", 'benrueeg_rue_dismiss_legacy_notice' );
 			$title = __( 'Restrict Usernames Emails Characters', 'restrict-usernames-emails-characters' );
 			$message = __( 'In this version of the plugin, the method of saving the nicename (author slug) when registering a new user or updating their data has been changed. Therefore, if you are using the &#34;Solved the problem of not being able to register with certain languages&#34; option, you now need to: First: read how the plugin works, at the bottom of this page, and second: update the database: &#34;update all users with just one click or in batches&#34;.', 'restrict-usernames-emails-characters' );
-			printf( '<div style="font-family:DroidKufiRegular,Tahoma,sans-serif,Arial; font-size:15px !important; line-height:1.7 !important; background:#dacbcb;" class="%1$s"><p style="font-size:15px !important; font-style:italic; font-weight:bold; letter-spacing:1px; line-height:1 !important; color:#002a54;">%2$s</p><p style="font-size:15px !important; line-height:1.7 !important; color:#002a54;">%3$s <a href="%4$s">%5$s</a></p></div>', esc_attr( $class ), $title, $message, $url,  __( 'hide', 'restrict-usernames-emails-characters' ) ); 
+			printf( '<div style="font-family:DroidKufiRegular,Tahoma,sans-serif,Arial; font-size:15px !important; line-height:1.7 !important; background:#dacbcb;" class="%1$s"><p style="font-size:15px !important; font-style:italic; font-weight:bold; letter-spacing:1px; line-height:1 !important; color:#002a54;">%2$s</p><p style="font-size:15px !important; line-height:1.7 !important; color:#002a54;">%3$s <a href="%4$s">%5$s</a></p></div>', esc_attr( $class ), esc_html( $title ), esc_html( $message ), esc_url( $url ), esc_html( __( 'hide', 'restrict-usernames-emails-characters' ) ) );
 		}
 		
 		if ( ! $this->is_options_page() || (!$this->mu() && get_option('users_can_register') == '1') || ($this->mu() && in_array(get_site_option('registration'), array('user','all'))) ) return;
@@ -908,12 +945,12 @@ class benrueeg_rue_plug_glob {
 	}
 	
 	function _exp() {
-		if( empty( $_POST['BENrueeg_RUE_action'] ) || 'export_settings' != $_POST['BENrueeg_RUE_action'] )
-		return;
-		if( ! wp_verify_nonce( $_POST['BENrueeg_RUE_export_nonce'], 'BENrueeg_RUE_export_nonce' ) )
-		return;
-		if( ! current_user_can( $this->mu() ? 'manage_network_options' : 'manage_options' ) )
-		return;
+		if ( empty( $_POST['BENrueeg_RUE_action'] ) || 'export_settings' != $_POST['BENrueeg_RUE_action'] )
+			return;
+		if ( ! wp_verify_nonce( $_POST['BENrueeg_RUE_export_nonce'], 'BENrueeg_RUE_export_nonce' ) )
+			return;
+		if ( ! $this->can_manage_plugin_settings() )
+			return;
 		
 		nocache_headers();
 		header( 'Content-Type: application/json; charset=utf-8' );
@@ -945,9 +982,12 @@ class benrueeg_rue_plug_glob {
 	
 	function imp() {
 		
-		if( empty( $_POST['BENrueeg_RUE_action'] ) || 'import_settings' != $_POST['BENrueeg_RUE_action'] ) return;
-		if( ! wp_verify_nonce( $_POST['BENrueeg_RUE_import_nonce'], 'BENrueeg_RUE_import_nonce' ) )	return;
-		if( ! current_user_can( $this->mu() ? 'manage_network_options' : 'manage_options' ) ) return;
+		if ( empty( $_POST['BENrueeg_RUE_action'] ) || 'import_settings' != $_POST['BENrueeg_RUE_action'] ) 
+			return;
+		if ( ! wp_verify_nonce( $_POST['BENrueeg_RUE_import_nonce'], 'BENrueeg_RUE_import_nonce' ) ) 
+			return;
+		if ( ! $this->can_manage_plugin_settings() ) 
+			return;
 		
 		$import_file = isset($_FILES['import_file']) ? $_FILES['import_file']['name'] : '';
 		$extension = explode( '.', $import_file );
@@ -1181,14 +1221,6 @@ class benrueeg_rue_plug_glob {
 		}
 		
 		return $username;
-	}
-	
-	function selected_language() {
-		if ( ( isset($_GET['settings-updated']) || (isset($_GET['updated']) && $this->mu()) ) && $this->options('lang') != 'select_lang' && $this->is_options_page() ) {
-			$no_val = $this->get_option($this->opt);	
-			$no_val['selectedLanguage'] = '';
-			$this->update_option( $this->opt, $no_val);
-		}
 	}
 	
 	function mu() {
@@ -1806,7 +1838,10 @@ class benrueeg_rue_plug_glob {
 	function update_network_options() {
 		global $new_whitelist_options;
 		
-		$nonce = isset($_REQUEST['_wpnonce']) ? $_REQUEST['_wpnonce'] : '';
+		if ( ! $this->can_manage_plugin_settings() ) {
+			wp_die( 'Sorry, you do not have permission to update these settings.' );
+		}
+		$nonce = isset( $_POST['_wpnonce'] ) && is_string( $_POST['_wpnonce'] ) ? wp_unslash( $_POST['_wpnonce'] ) : '';
 		
 		if ( ! wp_verify_nonce( $nonce, 'group_on-options' ) ) {
 			wp_die( 'Sorry, you failed the nonce test.' );
@@ -1828,6 +1863,10 @@ class benrueeg_rue_plug_glob {
 					}
 					$value = wp_unslash( $value );
 				}
+				if ( $this->opt === $option && is_array( $value ) && isset( $value['lang'] ) && 'select_lang' !== $value['lang'] ) {
+					$value['selectedLanguage'] = '';
+				}
+
 				update_site_option( $option, $value );
 			}
 			
@@ -1842,7 +1881,10 @@ class benrueeg_rue_plug_glob {
 	function update_network_options_tw() {
 		global $new_whitelist_options;
 		
-		$nonce = isset($_REQUEST['_wpnonce']) ? $_REQUEST['_wpnonce'] : '';
+		if ( ! $this->can_manage_plugin_settings() ) {
+			wp_die( 'Sorry, you do not have permission to update these settings.' );
+		}
+		$nonce = isset( $_POST['_wpnonce'] ) && is_string( $_POST['_wpnonce'] ) ? wp_unslash( $_POST['_wpnonce'] ) : '';
 		
 		if ( ! wp_verify_nonce( $nonce, 'group_tw-options' ) ) {
 			wp_die( 'Sorry, you failed the nonce test.' );
@@ -1889,7 +1931,7 @@ class benrueeg_rue_plug_glob {
 		$cur_userid = get_current_user_id();
 		$process_update = get_user_meta( $cur_userid, 'benrueeg_rue_mgs_remove_file_update_db' ); // if process update user_nicename per is deleted
 		
-		if (!$this->get_option('benrueeg_nicename_msg_only_store_all_ids')) { // option: لإظهار رسالة تحديث قاعدة البيانات فقط وليس رسالة حفظ الإعدادات
+		if ( ! $this->get_option('benrueeg_nicename_msg_only_store_all_ids') ) { // option: لإظهار رسالة تحديث قاعدة البيانات فقط وليس رسالة حفظ الإعدادات
 			
 			if ( isset($_GET['settings-updated']) || (isset($_GET['updated']) && $this->mu()) ) {
 				if (!$process_update && $this->is_options_page()) {

@@ -2,9 +2,9 @@
 Contributors: Benaceur 
 Tags: restrict user, author slug, registration, anti-spam, security
 Requires at least: 3.0
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 5.4
-Stable tag: 5.0.3
+Stable tag: 5.1
 License: GPLv2 or later
 
 Restrict the usernames, email addresses, characters and symbols or email from specific domain names or language in registration ...
@@ -79,6 +79,9 @@ https://benaceur-php.com/?p=2268
 
 == Changelog ==
 
+= 5.1 =
+* Necessary security patches.
+* Tested up to WP 7.1.*
 = 5.0.3 =
 * Update file
 = 5.0.2 =

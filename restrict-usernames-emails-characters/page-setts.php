@@ -5,6 +5,54 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 	
 	use benrueeg_class_rue_plug_admin_notes;
 	
+	/**
+	 * Get the capability used to access this plugin's settings page.
+	 *
+	 * Preserve both filters and ensure their final value matches the string
+	 * capability required by the WordPress menu APIs.
+	 */
+	function settings_capability() {
+		$default = $this->mu() ? 'manage_network_options' : 'manage_options';
+		$manage = apply_filters_deprecated(
+		'manage_setts_cap_BENrueeg_RUE',
+		array( $default ),
+		'5.0',
+		'benrueeg_rue_manage_settings_cap'
+		);
+		$cap = apply_filters( 'benrueeg_rue_manage_settings_cap', $manage );
+		
+		if ( is_array( $cap ) ) {
+			$cap = reset( $cap );
+		}
+		
+		if ( ! is_string( $cap ) || '' === trim( $cap ) ) {
+			$cap = $this->mu() ? 'manage_network_options' : 'manage_options';
+		}
+		
+		return $cap;
+	}
+	
+	/**
+	 * Require both the built-in administrative boundary and the configured
+	 * settings capability. A permissive filter must not grant access by itself.
+	 */
+	function can_manage_plugin_settings() {
+		return current_user_can( $this->settings_capability() );
+	}
+	
+	/**
+	 * Authorize a submitted bulk nicename action before it changes state.
+	 */
+	function can_manage_nicename_bulk_action( $nonce_action ) {
+		$nonce_field = 'benrueeg_rue_bulk_action_nonce';
+		if ( ! isset( $_POST[ $nonce_field ] ) || ! is_string( $_POST[ $nonce_field ] ) ) {
+			return false;
+		}
+		
+		return $this->can_create_users()
+			&& wp_verify_nonce( wp_unslash( $_POST[ $nonce_field ] ), $nonce_action );
+	}
+	
 	function func__settings() {
 		
 		$page_title = 'Restrict Usernames Emails Characters Admin Page';
@@ -12,13 +60,7 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 		$menu_slug = BENRUEEG_RUE;
 		$function = array( $this, 'BENrueeg_RUE_options_page' );
 		
-		$manage = apply_filters_deprecated(
-		'manage_setts_cap_BENrueeg_RUE', // old filter
-		$this->mu() ? array('manage_network_options') : array('manage_options'),
-		'5.0', // $version (version deprecated)
-		'benrueeg_rue_manage_settings_cap', // new filter
-		);
-		$cap = apply_filters( 'benrueeg_rue_manage_settings_cap', $manage );
+		$cap = $this->settings_capability();
 		
 		if ( $this->mu() ) {
 			$menu = add_menu_page( $page_title, $menu_title, $cap, $menu_slug, $function );
@@ -30,6 +72,10 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 	function settings__init() {
 		
 		if ( isset( $_GET['benrueegrue1-7-dismissed'] ) && $this->get_option( 'benrueeg_rue_1_7____notice' ) ) { // if $BENrueeg_ver <= '1.7'
+			$nonce = isset( $_GET['_wpnonce'] ) && is_string( $_GET['_wpnonce'] ) ? wp_unslash( $_GET['_wpnonce'] ) : '';
+			if ( ! $this->can_manage_plugin_settings() || ! wp_verify_nonce( $nonce, 'benrueeg_rue_dismiss_legacy_notice' ) ) {
+				return;
+			}
 			$this->delete_option( 'benrueeg_rue_1_7____notice' );
 			nocache_headers();
 			wp_redirect( remove_query_arg( array( 'benrueegrue1-7-dismissed' ), stripslashes( $_SERVER['REQUEST_URI'] ) ) );
@@ -1143,6 +1189,9 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 	}
 	
 	function BENrueeg_RUE_options_page() {
+		if ( ! $this->can_manage_plugin_settings() ) {
+			wp_die( 'Sorry, you do not have permission to access this page.' );
+		}
 		
 		$r = 'restrict_usernames_emails_characters&tab';   
 		
@@ -1170,9 +1219,11 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 				<?php
 					if ($this->get_option('benrueeg_nicename_store_all_users_id')) {
 						$up = __( 'Stop the process of updade database (per part)', 'restrict-usernames-emails-characters');
-						$cel = sprintf( '<input onclick="return confirm(\'%s\')" type="submit" name="benrueeg_rue_remove_up_all_user_nicename" class="button-secondary" id="benrueeg_rue_16_nicename_nickname" value="%s" ><div style="margin:7px 0 5px; padding:3px 0 0;">%s</div>',  __( 'Are you sure to remove the process of updade database (per part)?', 'restrict-usernames-emails-characters' ), __( 'delete process file', 'restrict-usernames-emails-characters'), $up );	
+						$cel = sprintf( '<input onclick="return confirm(\'%s\')" type="submit" name="benrueeg_rue_remove_up_all_user_nicename" class="button-secondary" id="benrueeg_rue_16_nicename_nickname" value="%s" ><div style="margin:7px 0 5px; padding:3px 0 0;">%s</div>',  __( 'Are you sure to remove the process of updade database (per part)?', 'restrict-usernames-emails-characters' ), __( 'delete process file', 'restrict-usernames-emails-characters'), $up );
 						$cel .= '<div style="margin-bottom:30px; padding:3px 0 0;">'. __( 'and delete the message at the top', 'restrict-usernames-emails-characters') .'</div>';
-						echo "<form action='' method='post'>$cel</form>";
+						echo "<form action='' method='post'>";
+						wp_nonce_field( 'benrueeg_rue_remove_up_all_user_nicename', 'benrueeg_rue_bulk_action_nonce' );
+						echo $cel . '</form>';
 					}
 				}
 				
@@ -1217,6 +1268,7 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 					}
 					
 					settings_fields( 'group_on' );
+					wp_nonce_field( 'benrueeg_rue_update_all_user_nicename', 'benrueeg_rue_bulk_action_nonce' );
 					do_settings_sections( 'group_on' );
 					?>
 					<p style="margin-top:50px;" class="submit">

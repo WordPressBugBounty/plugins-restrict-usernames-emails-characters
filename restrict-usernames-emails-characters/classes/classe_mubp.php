@@ -927,8 +927,8 @@ class benrueeg_rue_plug_mu_bp extends benrueeg_rue_plug_chars {
 			$ids = implode( ',', array_fill( 0, count( $arr ), '%d' ) );
 			$users = $wpdb->get_col( $wpdb->prepare( "SELECT user_login FROM {$wpdb->prefix}signups WHERE signup_id IN ($ids) ", $arr ) );
 			if ( $users ) {
-				$invalid_users = array_map( function( $value ) { return '<span style="color:red;">' . $value . '</span>'; }, $users );
-				printf( '<div class="notice notice-error is-dismissible"><p>%1$s: %2$s</p></div>', $this->error_message( 'err_mp_admin_activation_chrs' ), implode( ', ', $invalid_users ) );
+				$invalid_users = array_map( function( $value ) { return '<span style="color:red;">' . esc_html( $value ) . '</span>'; }, $users );
+				printf( '<div class="notice notice-error is-dismissible"><p>%1$s: %2$s</p></div>', wp_kses_post( $this->error_message( 'err_mp_admin_activation_chrs' ) ), implode( ', ', $invalid_users ) );
 		    }
 		}
 	}
