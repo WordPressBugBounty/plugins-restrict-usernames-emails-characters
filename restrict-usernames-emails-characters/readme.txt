@@ -1,10 +1,10 @@
 === Restrict Usernames Emails Characters ===
 Contributors: Benaceur 
 Tags: restrict user, author slug, registration, anti-spam, security
-Requires at least: 3.0
+Requires at least: 3.6
 Tested up to: 7.1
 Requires PHP: 5.4
-Stable tag: 5.1
+Stable tag: 5.1.1
 License: GPLv2 or later
 
 Restrict the usernames, email addresses, characters and symbols or email from specific domain names or language in registration ...
@@ -79,6 +79,11 @@ https://benaceur-php.com/?p=2268
 
 == Changelog ==
 
+= 5.1.1 =
+* Improved validation and sanitization for saved settings and imported JSON settings.
+* Escaped settings page output and hardened settings import checks.
+* Show plugin update notices only when WordPress reports an available update, and return to the settings page after a successful update.
+* Requires WordPress 3.6 or later.
 = 5.1 =
 * Necessary security patches.
 * Tested up to WP 7.1.*

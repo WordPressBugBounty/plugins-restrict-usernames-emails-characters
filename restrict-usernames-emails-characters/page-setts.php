@@ -31,6 +31,17 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 		
 		return $cap;
 	}
+
+	function settings_field_title( $title ) {
+		if ( null === $title ) {
+			return null;
+		}
+		return wp_kses_post( (string) $title );
+	}
+
+	function esc_html_entity_translation( $translation ) {
+		return esc_html( html_entity_decode( $translation, ENT_QUOTES, 'UTF-8' ) );
+	}
 	
 	/**
 	 * Require both the built-in administrative boundary and the configured
@@ -96,7 +107,7 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 		
 		add_settings_field(
 		'enable', 
-		_x( 'Enable', 'label_settings_field', 'restrict-usernames-emails-characters' ), 
+		$this->settings_field_title( _x( 'Enable', 'label_settings_field', 'restrict-usernames-emails-characters' ) ), 
 		array( $this, 'func__chec_enable' ), 
 		'group_on', 
 		'BENrueeg_RUE_Page_section_one',
@@ -109,7 +120,7 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 		
 		add_settings_field(
 		'enable_err_backend', 
-		__( 'Disable or Enable registration errors in backend', 'restrict-usernames-emails-characters' ), 
+		esc_html__( 'Disable or Enable registration errors in backend', 'restrict-usernames-emails-characters' ), 
 		array( $this, 'func__enable_err_backend' ), 
 		'group_on', 
 		'BENrueeg_RUE_Page_section_one',
@@ -165,7 +176,7 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 			}
 			add_settings_field( 
 			$field_ch['uid'], 
-			$cond3_uid ? 'none' : $field_ch['label'], 
+			$this->settings_field_title( $cond3_uid ? 'none' : $field_ch['label'] ), 
 			array( $this, 'func__chec' ), 
 			'group_on', 
 			'BENrueeg_RUE_Page_section_one',
@@ -184,7 +195,7 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 		
 		add_settings_field(
 		'lang', 
-		__( 'Choose language (characters) in username.', 'restrict-usernames-emails-characters' ), 
+		$this->settings_field_title( __( 'Choose language (characters) in username.', 'restrict-usernames-emails-characters' ) ), 
 		array( $this, 'func__rad_lang' ), 
 		'group_on', 
 		'BENrueeg_RUE_Page_section_one',
@@ -290,7 +301,7 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 		'uid' => 'email_domain',
 		'label' => _x( 'Not allow these emails domain', 'label_settings_field', 'restrict-usernames-emails-characters' ),
 		'label-em' => __( 'Place each domain name in one line', 'restrict-usernames-emails-characters' ) . '<br>
-		<input type="button" id="sub-BENrueeg_RUE-display-istiamal" class="button-secondary" value="'. __('How to use:', 'restrict-usernames-emails-characters') .'">
+		<input type="button" id="sub-BENrueeg_RUE-display-istiamal" class="button-secondary" value="'. esc_attr__( 'How to use:', 'restrict-usernames-emails-characters' ) .'">
 		<div id="BENrueeg_RUE-display-istiamal" style="display: none;">'. __( '<p>1- Option: "<b>Restrict the following</b>"</p><p>This option allows us to block every domain ending by "gmail.com" for example or "com"</p><p>For example, if we put it like this:</p><p>gmail.com</p><p>net</p><p>In this case, any mail that ends with "gmail.com" or that with "net" will be blocked.</p><p>&nbsp;</p><p>2- option: "<b>Restrict everything except the following (after @)</b>"</p><p>If we choose this option, we have to put only what comes after the (@)</p><p>For example:</p><p>gmail.com</p><p>ben.com</p><p>sibwor.org</p><p>In this case, all mail that does not end with "gmail.com" or "ben.com" or "sibwor.org" will be blocked.</p><p>&nbsp;</p><p>3- option: "<b>Restrict everything except the following (after .)</b>"</p><p>If we choose this option, we have to put only what comes after the last dot (.)</p><p>For example:</p><p>com</p><p>org</p><p>In this case, all mail that does not end with "com" or does not end with "org" will be blocked.</p>', 'restrict-usernames-emails-characters' ) . '</div><div class="tri2-BENrueeg_RUE"></div>',
 		'dir' => 'direction:ltr;',
 		'siz' => '',
@@ -303,7 +314,7 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 			
 			add_settings_field(
 			$field_ttarea['uid'], 
-			$cond2_uid ? 'none' : $field_ttarea['label'], 
+			$this->settings_field_title( $cond2_uid ? 'none' : $field_ttarea['label'] ), 
 			array( $this, 'func__texta' ), 
 			'group_on', 
 			'BENrueeg_RUE_Page_section_one',
@@ -326,7 +337,7 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 		foreach( $fields_text_length as $f_text_length ){
 			add_settings_field( 
 			$f_text_length['uid'], 
-			$f_text_length['label'], 
+			$this->settings_field_title( $f_text_length['label'] ), 
 			array( $this, 'func__text_length' ), 
 			'group_on', 
 			'BENrueeg_RUE_Page_section_one',
@@ -347,7 +358,7 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 			
 			add_settings_field( 
 			$f_ch_length['uid'], 
-			$cond4_uid ? 'none' : $f_ch_length['label'], 
+			$this->settings_field_title( $cond4_uid ? 'none' : $f_ch_length['label'] ), 
 			array( $this, 'func__chec_length' ), 
 			'group_on', 
 			'BENrueeg_RUE_Page_section_one',
@@ -366,7 +377,7 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 		
 		add_settings_field(
 		'txt_form', 
-		$this->mu() ? __( 'Replace (Must be at least 4 characters ...) in registration form by:', 'restrict-usernames-emails-characters' ) : __( 'Add text (notice) to the registration form', 'restrict-usernames-emails-characters' ), 
+		$this->settings_field_title( $this->mu() ? __( 'Replace (Must be at least 4 characters ...) in registration form by:', 'restrict-usernames-emails-characters' ) : __( 'Add text (notice) to the registration form', 'restrict-usernames-emails-characters' ) ), 
 		array( $this, 'func__texta_txtform' ),
 		'group_on', 
 		'BENrueeg_RUE_Page_section_one',
@@ -417,7 +428,7 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 		foreach( $fields__radio as $fields_radio ){
 			add_settings_field( 
 			$fields_radio['uid'], 
-			$fields_radio['label'], 
+			$this->settings_field_title( $fields_radio['label'] ), 
 			array( $this, 'func__rad' ), 
 			'group_on', 
 			'BENrueeg_RUE_Page_section_one',
@@ -427,7 +438,7 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 		
 		add_settings_field(
 		'author_slug', 
-		'<div style="margin-top:37px; padding:0;">' . __( 'Author Slug Structure', 'restrict-usernames-emails-characters' ) .'</div>', 
+		$this->settings_field_title( '<div style="margin-top:37px; padding:0;">' . __( 'Author Slug Structure', 'restrict-usernames-emails-characters' ) .'</div>' ), 
 		array( $this, 'func_dis_usernice' ), 
 		'group_on', 
 		'BENrueeg_RUE_Page_section_one',
@@ -448,7 +459,7 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 		
 		add_settings_field(
 		'up_process_per_method', 
-		'<div style="margin-top:2px; padding:0;">' . __( 'Update (all or per part) of the author&#39;s slug for all users', 'restrict-usernames-emails-characters' ) .'</div>', 
+		$this->settings_field_title( '<div style="margin-top:2px; padding:0;">' . __( 'Update (all or per part) of the author&#39;s slug for all users', 'restrict-usernames-emails-characters' ) .'</div>' ), 
 		array( $this, 'func1__usernice' ), 
 		'group_on', 
 		'BENrueeg_RUE_Page_section_one',
@@ -477,7 +488,7 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 		
 		add_settings_field(
 		'only_not_latin_up_db', 
-		'<div style="margin-top:20px; padding:0;">' . __( 'Update (convert) only names (author slug) not latin', 'restrict-usernames-emails-characters' ) .'</div>', 
+		$this->settings_field_title( '<div style="margin-top:20px; padding:0;">' . __( 'Update (convert) only names (author slug) not latin', 'restrict-usernames-emails-characters' ) .'</div>' ), 
 		array( $this, 'func2__usernice' ), 
 		'group_on', 
 		'BENrueeg_RUE_Page_section_one',
@@ -493,7 +504,7 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 		
 		add_settings_field(
 		'disable_top_sub', 
-		'<div style="margin-top:0; " class="BENrueeg_RUE_to-tri"></div><div style="margin-top:30px; padding:0;">' . __( 'Remove the submit button (top)', 'restrict-usernames-emails-characters' ) .'</div>', 
+		$this->settings_field_title( '<div style="margin-top:0; " class="BENrueeg_RUE_to-tri"></div><div style="margin-top:30px; padding:0;">' . __( 'Remove the submit button (top)', 'restrict-usernames-emails-characters' ) .'</div>' ), 
 		array( $this, 'func__disable_top_sub' ), 
 		'group_on', 
 		'BENrueeg_RUE_Page_section_one',
@@ -794,7 +805,7 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 			
 				add_settings_field(
 				$field_t_s2['uid'], 
-				$cond_uid || ( $cond_uid_mp && $this->mu_bp() ) ? 'none' : $field_t_s2['label'], 
+				$this->settings_field_title( $cond_uid || ( $cond_uid_mp && $this->mu_bp() ) ? 'none' : $field_t_s2['label'] ), 
 				array( $this, 'func__text_err' ), 
 				'group_tw', 
 				'BENrueeg_RUE_Page_section_tw',
@@ -804,7 +815,7 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 				if ( $field_t_s2['uid_mp'] != '' ) {
 					add_settings_field(
 					$field_t_s2['uid_mp'], 
-					$cond_uid || ( $cond_uid_mp && ! $this->mu_bp() ) ? 'none' : $field_t_s2['label'], 
+					$this->settings_field_title( $cond_uid || ( $cond_uid_mp && ! $this->mu_bp() ) ? 'none' : $field_t_s2['label'] ), 
 					array( $this, 'func__text_err_mp' ), 
 					'group_tw', 
 					'BENrueeg_RUE_Page_section_tw',
@@ -827,24 +838,24 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 		<input value="on" type="checkbox" id="%1$s" name="%4$s[%1$s]" %2$s />
 		<label for="%1$s"></label>
 		</div><em><label for="%1$s"> %3$s</label></em>%5$s',
-		$args[0],
+		esc_attr( $args[0] ),
 		checked ( $this->options($args[0]), 'on', false ),
 		//checked ( 'on', $this->options($args[0]), false ),
 		//checked( isset( $this->options($args[0]) ), true, false ),
-		$args[1],
-		$this->opt,
-		$args[2]
+		esc_html( $args[1] ),
+		esc_attr( $this->opt ),
+		wp_kses_post( $args[2] )
 		);
 		
 	}
 	
 	function func__enable_err_backend( $args ) {
 		
-		$html  = '<select style="text-align:center;" name="' . $args['opt_name'] . '">';
-		$html .= '<option value="disable" '. selected( $this->options($args[0]), 'disable', false ) .'> '  . $args[1] . '</option>';
-		$html .= '<option value="enable" '. selected( $this->options($args[0]), 'enable', false ) .'> '  . $args[2] . '</option>';
+		$html  = '<select style="text-align:center;" name="' . esc_attr( $args['opt_name'] ) . '">';
+		$html .= '<option value="disable" '. selected( $this->options($args[0]), 'disable', false ) .'> '  . esc_html( $args[1] ) . '</option>';
+		$html .= '<option value="enable" '. selected( $this->options($args[0]), 'enable', false ) .'> '  . esc_html( $args[2] ) . '</option>';
 		$html .= '</select>';
-		$html .= sprintf( '<div style="padding:8px 2px 0;">%1$s</div>%2$s', $args[3], $args[4] );
+		$html .= sprintf( '<div style="padding:8px 2px 0;">%1$s</div>%2$s', wp_kses_post( $args[3] ), wp_kses_post( $args[4] ) );
 		
 		echo $html;
 		
@@ -860,12 +871,12 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 		<span class="switch-handlel-BENrueeg_RUE"></span>
 		</label>
 		<br /><em><label for="%1$s"> %3$s</label></em>',
-		$args[0],
+		esc_attr( $args[0] ),
 		checked ( $this->options($args[0]), 'on', false ),
 		//checked ( 'on', $this->options($args[0]), false ),
 		//checked( isset( $this->options($args[0]) ), true, false ),
-		$args[1],
-		$this->opt
+		esc_html( $args[1] ),
+		esc_attr( $this->opt )
 		);
 		
 	}
@@ -879,9 +890,9 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 		}
 		
 		if (in_array($args[0], array('names_limit','names_limit_partial'))) {
-			echo '<div style="margin: 0 0 12px; padding: 0;"><input type="button" id="b77t-ntbCat-'. $args[0] .'" class="button-secondary" value="'. __("Text direction", "restrict-usernames-emails-characters") .'"></div>
+			echo '<div style="margin: 0 0 12px; padding: 0;"><input type="button" id="b77t-ntbCat-'. esc_attr( $args[0] ) .'" class="button-secondary" value="'. esc_attr__( "Text direction", "restrict-usernames-emails-characters" ) .'"></div>
 			<style>
-			.b77tae_main {text-align:'. $align .'; direction:'. $css .';}
+			.b77tae_main {text-align:'. esc_attr( $align ) .'; direction:'. esc_attr( $css ) .';}
 			</style>
 			';
 		}
@@ -896,12 +907,12 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 			<option value="original" %4$s>%5$s</option>
 			</select></div><div style="margin:5px 0 5px 0; padding:0; max-width:400px;"><em>%6$s</em></div>
 			<div style="margin-bottom:10px; padding:0;"><em>%7$s</em></div>',
-			$this->option("emails_limit_strtolower"),
+			esc_attr( $this->option("emails_limit_strtolower") ),
 			selected( $this->options("emails_limit_strtolower"), 'strtolower', false ),
-			__("Make lowercase equal uppercase (enabled)", "restrict-usernames-emails-characters"),
+			esc_html__( "Make lowercase equal uppercase (enabled)", "restrict-usernames-emails-characters"),
 			selected( $this->options("emails_limit_strtolower"), 'original', false ),
-			__("Make lowercase equal uppercase (disabled)", "restrict-usernames-emails-characters"),
-			__("If we choose the &#34;Make lowercase letters equal uppercase&#34; option&#44; (latin letters only) it becomes for example:", "restrict-usernames-emails-characters"),
+			esc_html__( "Make lowercase equal uppercase (disabled)", "restrict-usernames-emails-characters"),
+			$this->esc_html_entity_translation( __( "If we choose the &#34;Make lowercase letters equal uppercase&#34; option&#44; (latin letters only) it becomes for example:", "restrict-usernames-emails-characters" ) ),
 			"emailb@gmail.com = eMailb@gmAil.com = EmAilB@Gmail.com"
 			);
 		}
@@ -913,12 +924,12 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 			<option value="original" %4$s>%5$s</option>
 			</select></div><div style="margin:5px 0 5px 0; padding:0; max-width:400px;"><em>%6$s</em></div>
 			<div style="margin-bottom:10px; padding:0;"><em>%7$s</em></div>',
-			$this->option("names_limit_strtolower"),
+			esc_attr( $this->option("names_limit_strtolower") ),
 			selected( $this->options("names_limit_strtolower"), 'strtolower', false ),
-			__("Make lowercase equal uppercase (enabled)", "restrict-usernames-emails-characters"),
+			esc_html__( "Make lowercase equal uppercase (enabled)", "restrict-usernames-emails-characters"),
 			selected( $this->options("names_limit_strtolower"), 'original', false ),
-			__("Make lowercase equal uppercase (disabled)", "restrict-usernames-emails-characters"),
-			__("If we choose the &#34;Make lowercase letters equal uppercase&#34; option&#44; (latin letters only) it becomes for example:", "restrict-usernames-emails-characters"),
+			esc_html__( "Make lowercase equal uppercase (disabled)", "restrict-usernames-emails-characters"),
+			$this->esc_html_entity_translation( __( "If we choose the &#34;Make lowercase letters equal uppercase&#34; option&#44; (latin letters only) it becomes for example:", "restrict-usernames-emails-characters" ) ),
 			"name a = Name A = NAME a"
 			);
 		}
@@ -936,21 +947,21 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 			<option value="original" %13$s>%14$s</option>
 			</select></div><div style="margin:5px 0 5px 0; padding:0; max-width:400px;"><em>%15$s</em></div>
 			<div style="margin-bottom:10px; padding:0;"><em>%16$s</em></div>',
-			$this->option("names_limit_partial_opt"),
+			esc_attr( $this->option("names_limit_partial_opt") ),
 			selected( $this->options("names_limit_partial_opt"), 'restrict_contain', false ),
-			__("Restriction of username that contains", "restrict-usernames-emails-characters"),
+			esc_html__( "Restriction of username that contains", "restrict-usernames-emails-characters"),
 			selected( $this->options("names_limit_partial_opt"), 'restrict_except', false ),
-			__("Restriction of username that doesn't contain", "restrict-usernames-emails-characters"),
+			esc_html__( "Restriction of username that doesn't contain", "restrict-usernames-emails-characters"),
 			selected( $this->options("names_limit_partial_opt"), 'restrict_without_start', false ),
-			__("Restriction of each username doesn't start with", "restrict-usernames-emails-characters"),
+			esc_html__( "Restriction of each username doesn't start with", "restrict-usernames-emails-characters"),
 			selected( $this->options("names_limit_partial_opt"), 'restrict_without_end', false ),
-			__("Restriction of each username doesn't end with", "restrict-usernames-emails-characters"),
-			$this->option("names_partial_strtolower"),
+			esc_html__( "Restriction of each username doesn't end with", "restrict-usernames-emails-characters"),
+			esc_attr( $this->option("names_partial_strtolower") ),
 			selected( $this->options("names_partial_strtolower"), 'strtolower', false ),
-			__("Make lowercase equal uppercase (enabled)", "restrict-usernames-emails-characters"),
+			esc_html__( "Make lowercase equal uppercase (enabled)", "restrict-usernames-emails-characters"),
 			selected( $this->options("names_partial_strtolower"), 'original', false ),
-			__("Make lowercase equal uppercase (disabled)", "restrict-usernames-emails-characters"),
-			__("If we choose the &#34;Make lowercase letters equal uppercase&#34; option&#44; (latin letters only) it becomes for example:", "restrict-usernames-emails-characters"),
+			esc_html__( "Make lowercase equal uppercase (disabled)", "restrict-usernames-emails-characters"),
+			$this->esc_html_entity_translation( __( "If we choose the &#34;Make lowercase letters equal uppercase&#34; option&#44; (latin letters only) it becomes for example:", "restrict-usernames-emails-characters" ) ),
 			"admin = Admin = aDmin"
 			);
 		}
@@ -967,25 +978,25 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 			<option value="original" %11$s>%12$s</option>
 			</select></div><div style="margin:5px 0 5px 0; padding:0; max-width:400px;"><em>%13$s</em></div>
 			<div style="margin-bottom:10px; padding:0;"><em>%14$s</em></div>',
-			$this->option("email_domain_opt"),
+			esc_attr( $this->option("email_domain_opt") ),
 			selected( $this->options("email_domain_opt"), 'restrict', false ),
-			__("Restrict the following", "restrict-usernames-emails-characters"),
+			esc_html__( "Restrict the following", "restrict-usernames-emails-characters"),
 			selected( $this->options("email_domain_opt"), 'not_restrict_at', false ),
-			__("Restrict everything except the following (after @)", "restrict-usernames-emails-characters"),
+			esc_html__( "Restrict everything except the following (after @)", "restrict-usernames-emails-characters"),
 			selected( $this->options("email_domain_opt"), 'not_restrict_dot', false ),
-			__("Restrict everything except the following (after .)", "restrict-usernames-emails-characters"),
-			$this->option("email_domain_strtolower"),
+			esc_html__( "Restrict everything except the following (after .)", "restrict-usernames-emails-characters"),
+			esc_attr( $this->option("email_domain_strtolower") ),
 			selected( $this->options("email_domain_strtolower"), 'strtolower', false ),
-			__("Make lowercase equal uppercase (enabled)", "restrict-usernames-emails-characters"),
+			esc_html__( "Make lowercase equal uppercase (enabled)", "restrict-usernames-emails-characters"),
 			selected( $this->options("email_domain_strtolower"), 'original', false ),
-			__("Make lowercase equal uppercase (disabled)", "restrict-usernames-emails-characters"),
-			__("If we choose the &#34;Make lowercase letters equal uppercase&#34; option&#44; (latin letters only) it becomes for example:", "restrict-usernames-emails-characters"),
+			esc_html__( "Make lowercase equal uppercase (disabled)", "restrict-usernames-emails-characters"),
+			$this->esc_html_entity_translation( __( "If we choose the &#34;Make lowercase letters equal uppercase&#34; option&#44; (latin letters only) it becomes for example:", "restrict-usernames-emails-characters" ) ),
 			"gmail.com = Gmail.com = GMAIL.com"
 			);
 		}
 		
-		$html = $cel1 . $cel2 . $cel3 . $cel4 . '<textarea id="'  . $args[4] . '" style="' . $args[2] . $args[3] . '" cols="35%" rows="7" name="' . $args['opt_name'] . '" >' . $ertex . '</textarea>';
-		$html .= '<br /><em><label for="'  . $args[0] . '"> '  . $args[1] . '</label></em>';
+		$html = $cel1 . $cel2 . $cel3 . $cel4 . '<textarea id="'  . esc_attr( $args[4] ) . '" style="' . esc_attr( $args[2] . $args[3] ) . '" cols="35%" rows="7" name="' . esc_attr( $args['opt_name'] ) . '" >' . esc_textarea( $ertex ) . '</textarea>';
+		$html .= '<br /><em><label for="'  . esc_attr( $args[0] ) . '"> '  . wp_kses_post( $args[1] ) . '</label></em>';
 		
 		echo $html;
 	}
@@ -994,34 +1005,34 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 		
 		$ertex = $this->options($args[0]);  
 		
-		$html ='<textarea id="'  . $args[0] . '" style="height: 100px; min-width:98%;" cols="35%" rows="7" name="' . $args['opt_name'] . '" >' . esc_textarea( $ertex ) . '</textarea>';
-		$html .= '<br /><em><label for="'  . $args[0] . '"> '  . $args[1] . '</label></em>';
+		$html ='<textarea id="'  . esc_attr( $args[0] ) . '" style="height: 100px; min-width:98%;" cols="35%" rows="7" name="' . esc_attr( $args['opt_name'] ) . '" >' . esc_textarea( $ertex ) . '</textarea>';
+		$html .= '<br /><em><label for="'  . esc_attr( $args[0] ) . '"> '  . wp_kses_post( $args[1] ) . '</label></em>';
 		
 		echo $html;
 	}
 	
 	function func__rad( $args ) { 
 		
-		$html = '<div class="BENrueeg_RUE_to-tri"></div><br /><label for="'  . $args[0] . '"><input type="radio" id="'  . $args[0] . '" name="' . $args['opt_name'] . '" value="'  . $args[3] . '" '  . checked($args[3], $this->options($args[0]), false) . '> '  . $args[1] . '</label>';
-		$html .= '<br /><label for="'  . $args[0] . '-2"><input type="radio" id="'  . $args[0] . '-2" name="' . $args['opt_name'] . '" value="'  . $args[4] . '" '  . checked($args[4], $this->options($args[0]), false) . '> '  . $args[2] . '</label>';
-		$html .= $args[5];
-		$html .= $args[6];
+		$html = '<div class="BENrueeg_RUE_to-tri"></div><br /><label for="'  . esc_attr( $args[0] ) . '"><input type="radio" id="'  . esc_attr( $args[0] ) . '" name="' . esc_attr( $args['opt_name'] ) . '" value="'  . esc_attr( $args[3] ) . '" '  . checked($args[3], $this->options($args[0]), false) . '> '  . wp_kses_post( $args[1] ) . '</label>';
+		$html .= '<br /><label for="'  . esc_attr( $args[0] . '-2' ) . '"><input type="radio" id="'  . esc_attr( $args[0] . '-2' ) . '" name="' . esc_attr( $args['opt_name'] ) . '" value="'  . esc_attr( $args[4] ) . '" '  . checked($args[4], $this->options($args[0]), false) . '> '  . wp_kses_post( $args[2] ) . '</label>';
+		$html .= wp_kses_post( $args[5] );
+		$html .= wp_kses_post( $args[6] );
 		
 		echo $html;
 	}
 	
 	function func_dis_usernice( $args ) {
 		
-		$html  = '<div style="" class="BENrueeg_RUE_to-tri"></div><select style="margin-top:30px; text-align:center;" name="' . $args['opt_name'] . '">';
-		$html .= '<option value="userlogin" '. selected( $this->options($args[0]), 'userlogin', false ) .'> '  . $args[1] . '</option>';
-		$html .= '<option value="nickname" '. selected( $this->options($args[0]), 'nickname', false ) .'> '  . $args[2] . '</option>';
-		$html .= '<option value="first_name" '. selected( $this->options($args[0]), 'first_name', false ) .'> '  . $args[3] . '</option>';
-		$html .= '<option value="last_name" '. selected( $this->options($args[0]), 'last_name', false ) .'> '  . $args[4] . '</option>';
-		$html .= '<option value="displayname" '. selected( $this->options($args[0]), 'displayname', false ) .'> '  . $args[5] . '</option>';
-		$html .= '<option value="hash" '. selected( $this->options($args[0]), 'hash', false ) .'> '  . $args[6] . '</option>';
-		$html .= '<option value="disable" '. selected( $this->options($args[0]), 'disable', false ) .'> '  . $args[7] . '</option>';
+		$html  = '<div style="" class="BENrueeg_RUE_to-tri"></div><select style="margin-top:30px; text-align:center;" name="' . esc_attr( $args['opt_name'] ) . '">';
+		$html .= '<option value="userlogin" '. selected( $this->options($args[0]), 'userlogin', false ) .'> '  . esc_html( $args[1] ) . '</option>';
+		$html .= '<option value="nickname" '. selected( $this->options($args[0]), 'nickname', false ) .'> '  . esc_html( $args[2] ) . '</option>';
+		$html .= '<option value="first_name" '. selected( $this->options($args[0]), 'first_name', false ) .'> '  . esc_html( $args[3] ) . '</option>';
+		$html .= '<option value="last_name" '. selected( $this->options($args[0]), 'last_name', false ) .'> '  . esc_html( $args[4] ) . '</option>';
+		$html .= '<option value="displayname" '. selected( $this->options($args[0]), 'displayname', false ) .'> '  . esc_html( $args[5] ) . '</option>';
+		$html .= '<option value="hash" '. selected( $this->options($args[0]), 'hash', false ) .'> '  . esc_html( $args[6] ) . '</option>';
+		$html .= '<option value="disable" '. selected( $this->options($args[0]), 'disable', false ) .'> '  . esc_html( $args[7] ) . '</option>';
 		$html .= '</select>';
-		$html .= '<div style="padding:8px 2px 0;">'. $args[8] . '</div><div style="padding:8px 2px 12px; color:blue;font-size:15px;line-height:1.7;">'. $args[9] . '</div><span style="font-size:16px;font-weight:bold;color:#bc1b1b;">------------------</span>';
+		$html .= '<div style="padding:8px 2px 0;">'. wp_kses_post( $args[8] ) . '</div><div style="padding:8px 2px 12px; color:blue;font-size:15px;line-height:1.7;">'. wp_kses_post( $args[9] ) . '</div><span style="font-size:16px;font-weight:bold;color:#bc1b1b;">------------------</span>';
 		
 		echo $html;
 	}
@@ -1032,42 +1043,42 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 		$hide = '';
 		$up = __( 'update all users with just one click or in batches', 'restrict-usernames-emails-characters');
 		$up .= '<br><span style="padding:0 10px;"></span>' . __( '(Don&#39;t forget to take a backup of the database)', 'restrict-usernames-emails-characters');
-		$cel = '<div class="childbenn-checkbox" style="color:red; padding:8px 0 0;"><label style="cursor:pointer;" for="benrueeg_rue_15_nicename_nickname"><input type="checkbox" name="benrueeg_rue_up_all_user_nicename" id="benrueeg_rue_15_nicename_nickname" value="1" '. $hide .' >'. $up .'</label></div>';	
+		$cel = '<div class="childbenn-checkbox" style="color:red; padding:8px 0 0;"><label style="cursor:pointer;" for="benrueeg_rue_15_nicename_nickname"><input type="checkbox" name="benrueeg_rue_up_all_user_nicename" id="benrueeg_rue_15_nicename_nickname" value="1" '. $hide .' >'. wp_kses_post( $up ) .'</label></div>';
 		
 		$html  = $cel;
-		$html .= '<select style="margin-top:30px; text-align:center;" name="' . $args['opt_name'] . '">';
-		$html .= '<option value="manual" '.selected( $this->options($args[0]), 'manual', false ).'> '  . $args[1] . '</option>';
-		$html .= '<option value="auto" '.selected( $this->options($args[0]), 'auto', false ).'> '  . $args[2] . '</option>';
+		$html .= '<select style="margin-top:30px; text-align:center;" name="' . esc_attr( $args['opt_name'] ) . '">';
+		$html .= '<option value="manual" '.selected( $this->options($args[0]), 'manual', false ).'> '  . esc_html( $args[1] ) . '</option>';
+		$html .= '<option value="auto" '.selected( $this->options($args[0]), 'auto', false ).'> '  . esc_html( $args[2] ) . '</option>';
 		$html .= '</select>';
-		$html .= '<div style="padding:5px 2px 0;">'. $args[3] . '</div>';
+		$html .= '<div style="padding:5px 2px 0;">'. wp_kses_post( $args[3] ) . '</div>';
 		
 		echo $html;
 	}
 	
 	function func__usernice($args ) {
 		
-		$html  = '<input type="text" style="width:120px; text-align:center;" id="text_s2" name="' . $args['opt_name'] . '" value="' . esc_attr( $this->options($args[0]) ) . '">';
-		$html .= '<div style="font-size:15px;margin:5px 0 5px;padding:3px 0 0;line-height:1.4;">'. __( 'Limit the number of users to update (in batches) with every click, if your database is big', 'restrict-usernames-emails-characters') .'</div><div style="font-size:15px;margin:5px 0 5px; padding:3px 0 0;">'. __( 'Ex: 5000', 'restrict-usernames-emails-characters') .'</div>';
-		$html .= '<div style="font-size:15px;margin-bottom:40px; padding:2px 0 0;">'. __( 'Leave it blank to update all users at once', 'restrict-usernames-emails-characters') .'</div>';
-		$html .= $args[1] . '<div style="padding:0;">'. $args[2] .'</div>';
+		$html  = '<input type="text" style="width:120px; text-align:center;" id="text_s2" name="' . esc_attr( $args['opt_name'] ) . '" value="' . esc_attr( $this->options($args[0]) ) . '">';
+		$html .= '<div style="font-size:15px;margin:5px 0 5px;padding:3px 0 0;line-height:1.4;">'. esc_html__( 'Limit the number of users to update (in batches) with every click, if your database is big', 'restrict-usernames-emails-characters') .'</div><div style="font-size:15px;margin:5px 0 5px; padding:3px 0 0;">'. esc_html__( 'Ex: 5000', 'restrict-usernames-emails-characters') .'</div>';
+		$html .= '<div style="font-size:15px;margin-bottom:40px; padding:2px 0 0;">'. esc_html__( 'Leave it blank to update all users at once', 'restrict-usernames-emails-characters') .'</div>';
+		$html .= wp_kses_post( $args[1] ) . '<div style="padding:0;">'. wp_kses_post( $args[2] ) .'</div>';
 		
 		echo $html;
 	}
 	
 	function func2__usernice( $args ) {
 		
-		$html  = '<select style="margin-top:30px; text-align:center;" name="' . $args['opt_name'] . '">';
-		$html .= '<option value="enable" '.selected( $this->options($args[0]), 'enable', false ).'> '  . $args[1] . '</option>';
-		$html .= '<option value="disable" '.selected( $this->options($args[0]), 'disable', false ).'> '  . $args[2] . '</option>';
+		$html  = '<select style="margin-top:30px; text-align:center;" name="' . esc_attr( $args['opt_name'] ) . '">';
+		$html .= '<option value="enable" '.selected( $this->options($args[0]), 'enable', false ).'> '  . esc_html( $args[1] ) . '</option>';
+		$html .= '<option value="disable" '.selected( $this->options($args[0]), 'disable', false ).'> '  . esc_html( $args[2] ) . '</option>';
 		$html .= '</select>';
-		$html .= '<div style="padding:8px 2px 0;">'. $args[3] . '</div><div style="padding:8px 2px 0; color:blue;">'. $args[4] . '</div>';
+		$html .= '<div style="padding:8px 2px 0;">'. wp_kses_post( $args[3] ) . '</div><div style="padding:8px 2px 0; color:blue;">'. wp_kses_post( $args[4] ) . '</div>';
 		
 		echo $html;
 	}
 	
 	function func__text_length( $args ) {
 		
-		$html = '<input type="text" style="'  . $args[1] . ' text-align:center;" id="text_s2" name="' . $args['opt_name'] . '" value="' . esc_attr( $this->options($args[0]) ) . '">';
+		$html = '<input type="text" style="'  . esc_attr( $args[1] . ' text-align:center;' ) . '" id="text_s2" name="' . esc_attr( $args['opt_name'] ) . '" value="' . esc_attr( $this->options($args[0]) ) . '">';
 		
 		echo $html;
 	}
@@ -1081,9 +1092,9 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 		<span class="switch-label-BENrueeg_RUE" data-on="On" data-off="Off"></span>
 		<span class="switch-handlel-BENrueeg_RUE"></span>
 		</label>',
-		$args[0],
+		esc_attr( $args[0] ),
 		checked ( $this->options($args[0]), 'on', false ),
-		$this->opt
+		esc_attr( $this->opt )
 		);
 		
 	}
@@ -1098,27 +1109,27 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 		<span class="switch-handlel-BENrueeg_RUE"></span>
 		</label>
 		<br /><em><label for="%1$s"> %3$s</label></em>',
-		$args[0],
+		esc_attr( $args[0] ),
 		checked ( $this->options($args[0]), 'on', false ),
 		//checked ( 'on', $this->options($args[0]), false ),
 		//checked( isset( $this->options($args[0]) ), true, false ),
-		$args[1],
-		$this->opt
+		esc_html( $args[1] ),
+		esc_attr( $this->opt )
 		);
 		
 	}
 	
 	function func__rad_lang( $args ) { 
 		
-		$html = '<select id="BENrueeg_RUE_showelemselect" class="BENrueeg_RUE-blockSelect" style="text-align:center;" name="' . $args['opt_name'] . '">';
-		$html .= '<option value="default_lang" '.selected( $this->options($args[0]), 'default_lang', false ).'> '  . $args[1] . '</option>';
-		$html .= '<option value="arab_lang" '.selected( $this->options($args[0]), 'arab_lang', false ).'> '  . $args[2] . '</option>';
-		$html .= '<option value="cyr_lang" '.selected( $this->options($args[0]), 'cyr_lang', false ).'> '  . $args[3] . '</option>';
-		$html .= '<option value="arab_cyr_lang" '.selected( $this->options($args[0]), 'arab_cyr_lang', false ).'> '  . $args[4] . '</option>';
-		$html .= '<option value="all_lang" '.selected( $this->options($args[0]), 'all_lang', false ).'> '  . $args[5] . '</option>';
-		$html .= '<option value="select_lang" '.selected( $this->options($args[0]), 'select_lang', false ).'> '  . $args[6] . '</option>';
+		$html = '<select id="BENrueeg_RUE_showelemselect" class="BENrueeg_RUE-blockSelect" style="text-align:center;" name="' . esc_attr( $args['opt_name'] ) . '">';
+		$html .= '<option value="default_lang" '.selected( $this->options($args[0]), 'default_lang', false ).'> '  . esc_html( $args[1] ) . '</option>';
+		$html .= '<option value="arab_lang" '.selected( $this->options($args[0]), 'arab_lang', false ).'> '  . esc_html( $args[2] ) . '</option>';
+		$html .= '<option value="cyr_lang" '.selected( $this->options($args[0]), 'cyr_lang', false ).'> '  . esc_html( $args[3] ) . '</option>';
+		$html .= '<option value="arab_cyr_lang" '.selected( $this->options($args[0]), 'arab_cyr_lang', false ).'> '  . esc_html( $args[4] ) . '</option>';
+		$html .= '<option value="all_lang" '.selected( $this->options($args[0]), 'all_lang', false ).'> '  . esc_html( $args[5] ) . '</option>';
+		$html .= '<option value="select_lang" '.selected( $this->options($args[0]), 'select_lang', false ).'> '  . esc_html( $args[6] ) . '</option>';
 		$html .= '</select>';
-		$html .= '<div style="color:red;" class="all-languages-not-msg-benrueeg_rue">'. __( 'Selecting all languages is not recommended.', 'restrict-usernames-emails-characters' ) .'</div>';
+		$html .= '<div style="color:red;" class="all-languages-not-msg-benrueeg_rue">'. esc_html__( 'Selecting all languages is not recommended.', 'restrict-usernames-emails-characters' ) .'</div>';
 		
 		echo $html;
 	}
@@ -1126,9 +1137,9 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 	function func__rad_selectedLanguage( $args ) {
 		
 		$required = $this->options('lang') == 'select_lang' ? 'required' : '';
-		$html  = '<input type="text" style="'  . $args[1] . '" id="text_s3" name="' . $args['opt_name'] . '" value="' . $this->options($args[0]) . '" '. $required .' >';
-		$html .= $args[2];
-		$html .= $args[3];
+		$html  = '<input type="text" style="'  . esc_attr( $args[1] ) . '" id="text_s3" name="' . esc_attr( $args['opt_name'] ) . '" value="' . esc_attr( $this->options($args[0]) ) . '" '. $required .' >';
+		$html .= wp_kses_post( $args[2] );
+		$html .= wp_kses_post( $args[3] );
 		
 		echo $html;
 	}
@@ -1136,9 +1147,9 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 	function func__rad_langWlatin( $args ) {
 		
 		$html  = '<div style="padding:0;" class="benrueeg_rue_c_lw"></div>';
-		$html .= '<select id="benrueeg_rue_c_lw" class="BENrueeg_RUE-blockSelect" style="margin-bottom:10px; text-align:center;" name="' . $args['opt_name'] . '">';
-		$html .= '<option value="w_latin_lang" '.selected( $this->options($args[0]), 'w_latin_lang', false ).'> '  . $args[1] . '</option>';
-		$html .= '<option value="only_lang" '.selected( $this->options($args[0]), 'only_lang', false ).'> '  . $args[2] . '</option>';
+		$html .= '<select id="benrueeg_rue_c_lw" class="BENrueeg_RUE-blockSelect" style="margin-bottom:10px; text-align:center;" name="' . esc_attr( $args['opt_name'] ) . '">';
+		$html .= '<option value="w_latin_lang" '.selected( $this->options($args[0]), 'w_latin_lang', false ).'> '  . esc_html( $args[1] ) . '</option>';
+		$html .= '<option value="only_lang" '.selected( $this->options($args[0]), 'only_lang', false ).'> '  . esc_html( $args[2] ) . '</option>';
 		$html .= '</select>';
 		
 		echo $html;
@@ -1146,16 +1157,16 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 	
 	function func__text_err( $args ) {
 		
-			$html  = '<input type="text" style="'  . $args['sty_w_input'] . '" id="text_s2" name="' . $args['opt_name'] . '" value="' . esc_html( $this->options_Tw($args['name']) ) . '">';
-			$html .= '<br /><em><label for="'  . $args['name'] . '"> '  . $args['label_em_s'] . '</label></em>';
+			$html  = '<input type="text" style="'  . esc_attr( $args['sty_w_input'] ) . '" id="text_s2" name="' . esc_attr( $args['opt_name'] ) . '" value="' . esc_attr( $this->options_Tw($args['name']) ) . '">';
+			$html .= '<br /><em><label for="'  . esc_attr( $args['name'] ) . '"> '  . wp_kses_post( $args['label_em_s'] ) . '</label></em>';
 		
 		echo $html;
 	}
 	
 	function func__text_err_mp( $args ) {
 		
-			$html = '<input type="text" style="'  . $args['sty_w_input'] . '" id="text_s2" name="' . $args['opt_name_mp'] . '" value="' . esc_html( $this->options_Tw($args['name_mp']) ) . '">';
-			$html .= '<br /><em><label for="'  . $args['name_mp'] . '"> '  . $args['label_em_s'] . '</label></em>';
+			$html = '<input type="text" style="'  . esc_attr( $args['sty_w_input'] ) . '" id="text_s2" name="' . esc_attr( $args['opt_name_mp'] ) . '" value="' . esc_attr( $this->options_Tw($args['name_mp']) ) . '">';
+			$html .= '<br /><em><label for="'  . esc_attr( $args['name_mp'] ) . '"> '  . wp_kses_post( $args['label_em_s'] ) . '</label></em>';
 		
 		echo $html;
 	}
@@ -1193,13 +1204,7 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 			wp_die( 'Sorry, you do not have permission to access this page.' );
 		}
 		
-		$r = 'restrict_usernames_emails_characters&tab';   
-		
-		$active_tab = isset( $_GET[ 'tab' ] ) ? $_GET[ 'tab' ] : 'general_settings';
-		if( isset( $_GET[ 'tab' ] ) ) {
-			$active_tab = $_GET[ 'tab' ];
-		} // end if
-		
+		$active_tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'general_settings';
 		if (in_array(get_user_locale(), array('ar','ary'))) {
 			echo '<style>.wrap.rue table th {font-family:DroidKufiRegular,Tahoma,Arial;font-size:15px;font-weight:normal;line-height:1.5;}</style>';	
 			} else {
@@ -1210,17 +1215,17 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 		$action2 = $this->mu() ? "edit.php?action=ben742198_tw_settings" : "options.php";	
 	    ?>
 		<div class="wrap">
-			<h2 style="padding-bottom:13px;font-size:21px;">Restrict Usernames Emails Characters V <?php echo $this->BENrueeg_RUE_version(); ?></h2>
+			<h2 style="padding-bottom:13px;font-size:21px;">Restrict Usernames Emails Characters V <?php echo esc_html( $this->BENrueeg_RUE_version() ); ?></h2>
 			
 			<?php 
 				if( $active_tab == 'general_settings' ) {
 				?>
-				<p class="BENrueeg_RUE_continue_auto_submit" style="display:none;"><a onClick="document.getElementById('form-BENrueeg_RUE_1').submit();" style="font-size: 14px;cursor: pointer;padding: 0 10px 10px;"><span><?php _e( 'If you want to continue and not wait, click here.', 'restrict-usernames-emails-characters'); ?></span></a></p>
+				<p class="BENrueeg_RUE_continue_auto_submit" style="display:none;"><a onClick="document.getElementById('form-BENrueeg_RUE_1').submit();" style="font-size: 14px;cursor: pointer;padding: 0 10px 10px;"><span><?php esc_html_e( 'If you want to continue and not wait, click here.', 'restrict-usernames-emails-characters'); ?></span></a></p>
 				<?php
 					if ($this->get_option('benrueeg_nicename_store_all_users_id')) {
 						$up = __( 'Stop the process of updade database (per part)', 'restrict-usernames-emails-characters');
-						$cel = sprintf( '<input onclick="return confirm(\'%s\')" type="submit" name="benrueeg_rue_remove_up_all_user_nicename" class="button-secondary" id="benrueeg_rue_16_nicename_nickname" value="%s" ><div style="margin:7px 0 5px; padding:3px 0 0;">%s</div>',  __( 'Are you sure to remove the process of updade database (per part)?', 'restrict-usernames-emails-characters' ), __( 'delete process file', 'restrict-usernames-emails-characters'), $up );
-						$cel .= '<div style="margin-bottom:30px; padding:3px 0 0;">'. __( 'and delete the message at the top', 'restrict-usernames-emails-characters') .'</div>';
+						$cel = sprintf( '<input onclick="return confirm(\'%s\')" type="submit" name="benrueeg_rue_remove_up_all_user_nicename" class="button-secondary" id="benrueeg_rue_16_nicename_nickname" value="%s" ><div style="margin:7px 0 5px; padding:3px 0 0;">%s</div>', esc_js( __( 'Are you sure to remove the process of updade database (per part)?', 'restrict-usernames-emails-characters' ) ), esc_attr__( 'delete process file', 'restrict-usernames-emails-characters'), wp_kses_post( $up ) );
+						$cel .= '<div style="margin-bottom:30px; padding:3px 0 0;">'. esc_html__( 'and delete the message at the top', 'restrict-usernames-emails-characters') .'</div>';
 						echo "<form action='' method='post'>";
 						wp_nonce_field( 'benrueeg_rue_remove_up_all_user_nicename', 'benrueeg_rue_bulk_action_nonce' );
 						echo $cel . '</form>';
@@ -1232,10 +1237,10 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 				} ?>
 				
 				<h2 class="nav-tab-wrapper BENrueeg_RUE-ntw">
-					<a href="?page=<?php echo $r ?>=general_settings" class="nav-tab <?php echo $active_tab == 'general_settings' ? 'nav-tab-active' : ''; ?>"><?php _e( 'General Settings', 'restrict-usernames-emails-characters' ); ?></a>
-					<a href="?page=<?php echo $r ?>=error_messages" class="nav-tab <?php echo $active_tab == 'error_messages' ? 'nav-tab-active' : ''; ?>"><?php _e( 'Error Messages', 'restrict-usernames-emails-characters' ); ?></a>
-					<a href="?page=<?php echo $r ?>=important" class="nav-tab <?php echo $active_tab == 'important' ? 'nav-tab-active' : ''; ?>"><?php _e( 'Important!', 'restrict-usernames-emails-characters' ); ?></a>
-					<a href="?page=<?php echo $r ?>=extentions" class="nav-tab <?php echo $active_tab == 'extentions' ? 'nav-tab-active' : ''; ?>"><?php _e( 'Extentions', 'restrict-usernames-emails-characters' ); ?></a>
+					<a href="<?php echo esc_url( add_query_arg( array( 'page' => BENRUEEG_RUE, 'tab' => 'general_settings' ), $this->mu() ? network_admin_url( 'admin.php' ) : admin_url( 'options-general.php' ) ) ); ?>" class="nav-tab <?php echo 'general_settings' === $active_tab ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( 'General Settings', 'restrict-usernames-emails-characters' ); ?></a>
+					<a href="<?php echo esc_url( add_query_arg( array( 'page' => BENRUEEG_RUE, 'tab' => 'error_messages' ), $this->mu() ? network_admin_url( 'admin.php' ) : admin_url( 'options-general.php' ) ) ); ?>" class="nav-tab <?php echo 'error_messages' === $active_tab ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( 'Error Messages', 'restrict-usernames-emails-characters' ); ?></a>
+					<a href="<?php echo esc_url( add_query_arg( array( 'page' => BENRUEEG_RUE, 'tab' => 'important' ), $this->mu() ? network_admin_url( 'admin.php' ) : admin_url( 'options-general.php' ) ) ); ?>" class="nav-tab <?php echo 'important' === $active_tab ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( 'Important!', 'restrict-usernames-emails-characters' ); ?></a>
+					<a href="<?php echo esc_url( add_query_arg( array( 'page' => BENRUEEG_RUE, 'tab' => 'extentions' ), $this->mu() ? network_admin_url( 'admin.php' ) : admin_url( 'options-general.php' ) ) ); ?>" class="nav-tab <?php echo 'extentions' === $active_tab ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( 'Extentions', 'restrict-usernames-emails-characters' ); ?></a>
 					<span id="BENrueeg_RUE_dashicons-menu" style="margin-top:16px;" class="dashicons dashicons-menu"></span>
 				</h2>
 		</div>
@@ -1244,12 +1249,12 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 			
 		if( $this->mu() && ! is_plugin_active_for_network(BENRUEEG_NTP)) {
 			if( $active_tab == 'general_settings' || $active_tab == 'error_messages' ) {
-				$href = network_admin_url('plugins.php?plugin_status=all');
-				$url = '<a target="_blank" href="'.$href.'">'. __( 'network', 'restrict-usernames-emails-characters' ) .'</a>';
+						$href = network_admin_url('plugins.php?plugin_status=all');
+						$url = '<a target="_blank" rel="noopener noreferrer" href="'. esc_url( $href ) .'">'. esc_html__( 'network', 'restrict-usernames-emails-characters' ) .'</a>';
 				printf( '<div style="background:#f7b2b2; border: none; border-radius:4px; margin:10px;" class="notice notice-error is-dismissible"><p>%1$s %2$s %3$s</p></div>',
-				__( "The plugin must be enabled on the", 'restrict-usernames-emails-characters' ),
+				esc_html__( 'The plugin must be enabled on the', 'restrict-usernames-emails-characters' ),
 				$url,
-				__( "to work without any problem", 'restrict-usernames-emails-characters' )
+				esc_html__( 'to work without any problem', 'restrict-usernames-emails-characters' )
 				);
 			}
 		}
@@ -1259,12 +1264,12 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 			$this->benrueeg_tables();
 		?>
 		<div class="wrap rue">
-			<h2 id="benSett-themes"><span style="margin-top:6px;" class="dashicons dashicons-editor-spellcheck"></span> <?php _e('General Settings','restrict-usernames-emails-characters'); ?></h2>
+			<h2 id="benSett-themes"><span style="margin-top:6px;" class="dashicons dashicons-editor-spellcheck"></span> <?php esc_html_e('General Settings','restrict-usernames-emails-characters'); ?></h2>
 			<div>
-				<form id="form-BENrueeg_RUE_1" action="<?php echo $action1; ?>" method="post">
+				<form id="form-BENrueeg_RUE_1" action="<?php echo esc_url( $action1 ); ?>" method="post">
 					<?php
 					if ( $this->options('disable_top_sub') != 'on' && ($this->unfinished_per_up_process() == false || $this->_up_process_per_method('manual')) ) {
-						printf( '<input name="submit" id="submit-ftb1-BENrueeg_RUE_top" class="button-BENrueeg_RUE_top ftb11" type="submit" value="%1$s" />', __( 'Save Changes', 'restrict-usernames-emails-characters' ));
+						printf( '<input name="submit" id="submit-ftb1-BENrueeg_RUE_top" class="button-BENrueeg_RUE_top ftb11" type="submit" value="%1$s" />', esc_attr__( 'Save Changes', 'restrict-usernames-emails-characters' ));
 					}
 					
 					settings_fields( 'group_on' );
@@ -1272,7 +1277,7 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 					do_settings_sections( 'group_on' );
 					?>
 					<p style="margin-top:50px;" class="submit">
-						<input name="submit" id="submit-ftb1-BENrueeg_RUE_top" class="button-BENrueeg_RUE_top ftb12" type="submit" value="<?php _e( 'Save Changes', 'restrict-usernames-emails-characters' ); ?>"/>
+						<input name="submit" id="submit-ftb1-BENrueeg_RUE_top" class="button-BENrueeg_RUE_top ftb12" type="submit" value="<?php esc_attr_e( 'Save Changes', 'restrict-usernames-emails-characters' ); ?>"/>
 					</p>
 				</form>
 			</div>
@@ -1280,11 +1285,11 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 		
 		<div class="wrap"><div class="postbox">
 			<div class="inside">
-				<p id="BENrueeg_RUE_wrap_t"><span class="dashicons dashicons-yes"></span><?php _e('Reset default settings', 'restrict-usernames-emails-characters');?></p>
+				<p id="BENrueeg_RUE_wrap_t"><span class="dashicons dashicons-yes"></span><?php esc_html_e('Reset default settings', 'restrict-usernames-emails-characters');?></p>
 				<form id="form-BENrueeg_RUE_2" method="post" action="">
 					<?php wp_nonce_field('nonce_BENrueeg_RUE_reset_general_opt'); ?> 
 					<input type="hidden" name="BENrueeg_RUE_reset_general_opt" value="1" />
-					<input type="submit" id="submit-ftb2-BENrueeg_RUE" value="<?php _e('Reset general option', 'restrict-usernames-emails-characters');?>" class="button-secondary" />
+					<input type="submit" id="submit-ftb2-BENrueeg_RUE" value="<?php esc_attr_e('Reset general option', 'restrict-usernames-emails-characters');?>" class="button-secondary" />
 				</form>
 			</div>
 		</div>
@@ -1408,17 +1413,17 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 			} elseif ($active_tab == 'error_messages') {
 		?>
 		<div class="wrap rue">
-			<h2 id="benSett-themes"><span style="margin-top:6px;" class="dashicons dashicons-editor-spellcheck"></span> <?php _e('Error Messages','restrict-usernames-emails-characters'); ?></h2>
+			<h2 id="benSett-themes"><span style="margin-top:6px;" class="dashicons dashicons-editor-spellcheck"></span> <?php esc_html_e('Error Messages','restrict-usernames-emails-characters'); ?></h2>
 			<div>
-				<form id="form-BENrueeg_RUE_0" action="<?php echo $action2; ?>" method="post">
+				<form id="form-BENrueeg_RUE_0" action="<?php echo esc_url( $action2 ); ?>" method="post">
 					<?php
 					settings_fields( 'group_tw' );
 					do_settings_sections( 'group_tw' );
 					
-					printf( '<p style="font-size:14px;margin-top:30px;color:blue;">%s</p>', _x( 'Leave the field blank to use the default translation', 'label_settings_field', 'restrict-usernames-emails-characters' ) );
+					printf( '<p style="font-size:14px;margin-top:30px;color:blue;">%s</p>', esc_html_x( 'Leave the field blank to use the default translation', 'label_settings_field', 'restrict-usernames-emails-characters' ) );
 					?>          
 					<p class="submit">
-						<input name="submit" id="submit-ftb0-BENrueeg_RUE" class="button-BENrueeg_RUE" type="submit" value="<?php _e( 'Save Changes', 'restrict-usernames-emails-characters' ); ?>"/>
+						<input name="submit" id="submit-ftb0-BENrueeg_RUE" class="button-BENrueeg_RUE" type="submit" value="<?php esc_attr_e( 'Save Changes', 'restrict-usernames-emails-characters' ); ?>"/>
 					</p>
 				</form>
 			</div>
@@ -1426,11 +1431,11 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 			
 		<div class="wrap">
 			<div class="postbox"><div class="inside">
-				<p id="BENrueeg_RUE_wrap_t"><span class="dashicons dashicons-yes"></span><?php _e('Reset default settings', 'restrict-usernames-emails-characters');?></p>
+				<p id="BENrueeg_RUE_wrap_t"><span class="dashicons dashicons-yes"></span><?php esc_html_e('Reset default settings', 'restrict-usernames-emails-characters');?></p>
 				<form id="form-BENrueeg_RUE_3" method="post" action="">
 					<?php wp_nonce_field('nonce_BENrueeg_RUE_reset_err_mgs'); ?> 
 					<input type="hidden"  name="BENrueeg_RUE_reset_err_mgs" value="1" />
-					<input type="submit" id="submit-ftb3-BENrueeg_RUE" value="<?php _e('Reset error_messages', 'restrict-usernames-emails-characters');?>" class="button-secondary" />
+					<input type="submit" id="submit-ftb3-BENrueeg_RUE" value="<?php esc_attr_e('Reset error_messages', 'restrict-usernames-emails-characters');?>" class="button-secondary" />
 				</form>
 			</div>
 			</div>
@@ -1446,9 +1451,9 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 			<div class="postbox">
 				<div class="inside">
 							
-							<h3><span><?php _e('Export Settings', 'restrict-usernames-emails-characters'); ?></span></h3>
+							<h3><span><?php esc_html_e('Export Settings', 'restrict-usernames-emails-characters'); ?></span></h3>
 					<div style="margin:0;" class="inside">
-						<p><?php _e( 'Export the plugin settings as a .json file. This allows you to easily import the configuration.', 'restrict-usernames-emails-characters' ); ?></p>
+						<p><?php esc_html_e( 'Export the plugin settings as a .json file. This allows you to easily import the configuration.', 'restrict-usernames-emails-characters' ); ?></p>
 						<form method="post">
 							<input type="hidden" name="BENrueeg_RUE_action" value="export_settings" /></p>
 								<?php 
@@ -1464,9 +1469,9 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 
 		<div class="wrap"><div class="postbox">
 			<div class="inside">
-				<h3><span><?php _e('Import Settings', 'restrict-usernames-emails-characters'); ?></span></h3>
+				<h3><span><?php esc_html_e('Import Settings', 'restrict-usernames-emails-characters'); ?></span></h3>
 				<div style="margin:0;" class="inside">
-					<p><?php _e( 'Import the plugin settings from the saved .json file.', 'restrict-usernames-emails-characters' ); ?></p>
+					<p><?php esc_html_e( 'Import the plugin settings from the saved .json file.', 'restrict-usernames-emails-characters' ); ?></p>
 					<form id="BENrueeg_RUE_export__file" method="post" enctype="multipart/form-data">
 						<p>
 							<input type="file" name="import_file" id="BENrueeg_RUE_jsonfileToUpload" />
@@ -1474,14 +1479,14 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 						<p>
 							<input type="hidden" name="BENrueeg_RUE_action" value="import_settings" />
 							<?php wp_nonce_field( 'BENrueeg_RUE_import_nonce', 'BENrueeg_RUE_import_nonce' ); ?>
-							<input type="submit" id="BENrueeg_RUE_export__file-sub" value="<?php _e( 'Import' );?>" class="button-secondary" />
+							<input type="submit" id="BENrueeg_RUE_export__file-sub" value="<?php esc_attr_e( 'Import' );?>" class="button-secondary" />
 						</p>
 					</form>
 					<div style="display:none;" id="BENrueeg_RUE_export-loading-div-background">
-						<?php _e('Importing parameter files is in progress, wait ...', 'restrict-usernames-emails-characters') ?>  
+						<?php esc_html_e('Importing parameter files is in progress, wait ...', 'restrict-usernames-emails-characters') ?>
 					</div>
 					<div style="display:none;" class="BENrueeg_RUE_export__file">
-						<p><?php _e('The parameters file was imported successfully.', 'restrict-usernames-emails-characters') ?></p>
+						<p><?php esc_html_e('The parameters file was imported successfully.', 'restrict-usernames-emails-characters') ?></p>
 					</div>
 				</div><!-- .inside -->
 			</div>
@@ -1496,7 +1501,7 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 		<div class="wrap BENrueeg_RUE_wrap_padd">
 			<div class="postbox">
 				<div style="height:16px;" class="inside">
-					<p style="padding-top:2px;" id="BENrueeg_RUE_wrap_t"><span style="margin-top:2px;" class="dashicons dashicons-megaphone"></span> <?php _e('Important to read', 'restrict-usernames-emails-characters');?></p>
+					<p style="padding-top:2px;" id="BENrueeg_RUE_wrap_t"><span style="margin-top:2px;" class="dashicons dashicons-megaphone"></span> <?php esc_html_e('Important to read', 'restrict-usernames-emails-characters');?></p>
 				</div>
 			</div>
 		</div>
@@ -1513,7 +1518,7 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 		?>
 		<div class="wrap BENrueeg_RUE_wrap_padd">
 			<div class="postbox"><div style="height:16px;" class="inside">
-				<p style="padding-top:2px;" id="BENrueeg_RUE_wrap_t"><span class="dashicons dashicons-admin-plugins"></span> <?php _e('Other plugins of my development', 'restrict-usernames-emails-characters');?></p>
+				<p style="padding-top:2px;" id="BENrueeg_RUE_wrap_t"><span class="dashicons dashicons-admin-plugins"></span> <?php esc_html_e('Other plugins of my development', 'restrict-usernames-emails-characters');?></p>
 			</div>
 			</div>
 		</div>
@@ -1526,7 +1531,7 @@ class benrueeg_rue_plug_settings extends benrueeg_rue_plug_errors {
 		<div class="wrap BENrueeg_RUE_wrap_bott">
 			<div class="postbox">
 				<div class="inside">
-					<p id="BENrueeg_RUE_wrap_t"><span class="dashicons dashicons-star-filled"></span> <?php _e("The evaluation of the plugin is important for continuity, If you're finding this plugin useful, please rate it on: <a target='_blank' href='https://wordpress.org/support/plugin/restrict-usernames-emails-characters/reviews/?filter=5'>this link</a>", 'restrict-usernames-emails-characters');?></p>
+					<p id="BENrueeg_RUE_wrap_t"><span class="dashicons dashicons-star-filled"></span> <?php echo wp_kses_post( __( "The evaluation of the plugin is important for continuity, If you're finding this plugin useful, please rate it on: <a target='_blank' href='https://wordpress.org/support/plugin/restrict-usernames-emails-characters/reviews/?filter=5'>this link</a>", 'restrict-usernames-emails-characters' ) ); ?></p>
 				</div>
 			</div>
 		</div>

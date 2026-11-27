@@ -42,7 +42,15 @@ class benrueeg_rue_plug_mu_bp extends benrueeg_rue_plug_chars {
 			}
 			
 			// Check that the passwords match.
-			if ( ( ! empty( $_POST['signup_email'] ) && ! empty( $_POST['signup_email_confirm'] ) ) && strcasecmp( $_POST['signup_email'], $_POST['signup_email_confirm'] ) !== 0 ) {
+			if (
+				! empty( $_POST['signup_email'] )
+				&& ! empty( $_POST['signup_email_confirm'] )
+				&& (
+					! is_string( $_POST['signup_email'] )
+					|| ! is_string( $_POST['signup_email_confirm'] )
+					|| strcasecmp( $_POST['signup_email'], $_POST['signup_email_confirm'] ) !== 0
+				)
+			) {
 				$bp->signup->errors['signup_email'] = $this->error_message('err_bb_email_not_match');
 			}
 		}
@@ -1019,7 +1027,7 @@ class benrueeg_rue_plug_mu_bp extends benrueeg_rue_plug_chars {
 		?>
 		<div id="signup-content" class="widecolumn">
 			<div class="wp-activate-container">
-				<h2><?php _e( 'An error occurred during the activation' ); ?></h2>
+				<h2><?php esc_html_e( 'An error occurred during the activation' ); ?></h2>
 				<?php if ( is_wp_error( $result ) ) : ?>
 				<p><?php echo esc_html( $result->get_error_message() ); ?></p>
 				<?php endif; ?>

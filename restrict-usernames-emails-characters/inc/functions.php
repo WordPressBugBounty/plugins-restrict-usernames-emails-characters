@@ -526,21 +526,16 @@ trait benrueeg_class_rue_plug_functions {
 		//$value = preg_replace( '[/]', '', $value );
 		$value = sanitize_user( $value, true ); // Supprimez backslash (\) et (/) du nom d'utilisateur lors de l'inscription si celui-ci en contient une, car cela provoque une erreur de base de données.
 		
-		$where = array(
-		'meta_key = "nickname"',
-		'meta_value = "' . $value . '"',
-		);
-		
+		$query = "SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key = %s AND meta_value = %s";
+		$prepare_args = array( 'nickname', $value );
+
 		if ( $user_id ) {
-			$where[] = 'user_id != ' . $user_id;
+			$query .= ' AND user_id != %d';
+			$prepare_args[] = absint( $user_id );
 		}
-		
-		$sql = sprintf(
-		'SELECT count(*) FROM %s WHERE %s',
-		$wpdb->usermeta,
-		implode( ' AND ', $where )
-		);
-		
+
+		$sql = $wpdb->prepare( $query, $prepare_args );
+
 		if ( $wpdb->get_var( $sql ) > 0 ) {
 			return true;
 		}
